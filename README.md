@@ -1,102 +1,49 @@
 # AAE 5103 Group Project
 
-**Task Scheduling Optimization Using Genetic Algorithms**
+**Maintenance scheduling with a genetic algorithm**
 
-This project implements a genetic algorithm (GA) to optimize maintenance task scheduling, balancing interval utilization with daily workload constraints. It was developed for AAE 5103 (Aerospace Engineering course).
+Run [the paired comparison](compare_windows.py) to compare 80–90% and 90–100% of each maintenance interval under the same 20 person-hour daily limit. Every task is assigned once. This is a course experiment on a fixed spreadsheet, with no validation for use in actual aircraft maintenance.
 
-## Overview
+> **Correction.** The archived [GA80%](GA80%25.ipynb) and [GA90%](GA90%25.ipynb) notebooks both constructed the 80–90% window. They also used opposite signs for the interval term, different generation counts and different penalties. Their saved plots and workbook are historical artifacts. Use the new script for a controlled comparison.
 
-The system schedules maintenance tasks by:
-- **Maximizing efficiency**: Scheduling tasks within an optimal window (80% or 90% of their required interval)
-- **Respecting constraints**: Limiting daily man-hours (MH) to avoid resource overload
-- **Using genetic algorithms**: Evolving solutions through selection, crossover, and mutation
-
-## Project Structure
-
-```
-├── Data Cleaning.ipynb    # Raw data preprocessing and interval parsing
-├── EDA.ipynb              # Exploratory data analysis and visualizations
-├── GA80%.ipynb            # Genetic algorithm (80% interval utilization)
-├── GA90%.ipynb            # Genetic algorithm (90% interval utilization)
-├── Clean Data.xlsx        # Cleaned dataset (intermediate)
-├── Clean Data 2.xlsx      # Cleaned dataset v2 (used by GA)
-├── Optimized_Schedule.xlsx # GA output schedule
-├── requirements.txt       # Python dependencies
-└── README.md              # This file
-```
-
-## Workflow
-
-1. **Data Cleaning** (`Data Cleaning.ipynb`)
-   - Loads raw maintenance data
-   - Parses interval formats (days, months, hours)
-   - Computes `Last` date, `interval_days`, and `EstMH_hours`
-   - Outputs cleaned data for analysis
-
-2. **Exploratory Data Analysis** (`EDA.ipynb`)
-   - Statistical summaries and distributions
-   - Interval and workload analysis
-   - Visualizations (interval categories, man-hours, timelines)
-
-3. **Genetic Algorithm** (`GA80%.ipynb` or `GA90%.ipynb`)
-   - **80% variant**: Plans tasks within 80–90% of their interval
-   - **90% variant**: Plans tasks within 90–100% of their interval
-   - Features: tournament selection, uniform crossover, adaptive mutation, elitism, immigration on stagnation
-   - Outputs: optimized schedule, daily workload summary, conflict detection, GA evolution metrics
-
-## Key Parameters
-
-| Parameter | Default | Description |
-|-----------|---------|-------------|
-| `POP_SIZE` | 500 | Population size |
-| `N_GENERATIONS` | 5000 | Number of generations |
-| `CROSSOVER_RATE` | 0.7 | Crossover probability |
-| `MUTATION_RATE` | 0.05 | Base mutation rate |
-| `DAILY_MH_LIMIT` | 20 | Max man-hours per day |
-| `TOURNAMENT_SIZE` | 3 | Tournament selection size |
-
-## Installation
+## Reproduce
 
 ```bash
-# Clone the repository
-git clone https://github.com/AfonsoZhang/mro-maintenance-scheduling-ga.git
-cd mro-maintenance-scheduling-ga
-
-# Create virtual environment (recommended)
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
+git clone https://github.com/AfonsoZhang/MRO.git
+cd MRO
+python -m venv .venv
+source .venv/bin/activate  # PowerShell on Windows uses .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests
+python compare_windows.py --output run-1
 ```
 
-## Usage
+The output directory must be new. The command exports one CSV for each window and seed, reads each CSV back and checks IDs, inclusive date bounds and total hours per day against the original workbook. Omit `--output` to print the summary without writing files.
 
-1. Run `Data Cleaning.ipynb` to produce cleaned data (or use existing `Clean Data 2.xlsx`)
-2. Run `EDA.ipynb` for exploratory analysis
-3. Run `GA80%.ipynb` or `GA90%.ipynb` to generate optimized schedules
-4. Results are exported to `Optimized_Schedule.xlsx`
+## Results for the 1,110 tasks
 
-## Dependencies
+Across three paired seeds, every schedule placed all 1,110 tasks inside its window. Each peaked at 20 hours, with zero days over the limit.
 
-- Python 3.8+
-- pandas
-- numpy
-- matplotlib
-- seaborn
-- numba
-- openpyxl
-- python-dateutil
+| Window | Mean interval use across tasks (range of three runs) | Active days | Objective (median) |
+|---|---:|---:|---:|
+| 80–90% | 89.3840–89.3997% | 234 | 18.970717 |
+| 90–100% | 99.8169–99.8278% | 251 | 16.604673 |
 
-See `requirements.txt` for pinned versions.
+The later window used 17 more calendar days with assigned work. Its lower objective is expected because the formula favors larger gaps. The two windows change the feasible dates. The comparison does not measure safety or economic benefit.
 
-## Output
+[Six measured runs](results/paired_windows.json) use Python 3.12, NumPy 2.3.5, pandas 2.3.3, openpyxl 3.1.5 and Numba 0.68.1, with seeds 2024, 2025 and 2026. The optimizer is heuristic. These results establish feasibility on the supplied inputs without proving global optimality.
 
-The GA produces:
-- **Schedule sheet**: Task IDs, Last/Planned dates, Gap_Days, Interval_Utilization
-- **Daily_Workload sheet**: Per-day MH totals and task lists
-- **Conflicts sheet**: Days exceeding the MH limit (if any)
-- **GA_Evolution sheet**: Fitness and mutation rate over generations
+### Shared method
+
+- For an interval of D days, the inclusive gap is from ceil(D × lower / 100) through floor(D × upper / 100) days after Last. An empty window fails explicitly. There is no 200-day truncation.
+- A chromosome contains one priority per task. Decode in ascending priority order, placing each task on the latest day with remaining capacity. A failed order gets infinite cost. A fraction of the initial population favors tighter windows.
+- Minimize the sum of estimated task hours divided by assigned gap days. The daily limit is a hard constraint. Both windows use 64 individuals and 80 generations. Each generation retains 12 elites, introduces 6 immigrants and crosses the other individuals with a 70% probability of inheriting each elite gene.
+
+## Original course files
+
+- `Clean Data 2.xlsx` (Sheet1) is the shared input. The comparison reads ID, Last, interval_days and EstMH_hours.
+- [Data cleaning](Data%20Cleaning.ipynb), [exploration](EDA.ipynb) and `Clean Data.xlsx` document the earlier workflow.
+- The two GA notebooks, `Optimized_Schedule.xlsx` and the charts retain the original experiments. Running a legacy notebook can overwrite its original export. Use the paired command above for new results.
 
 ## Authors
 

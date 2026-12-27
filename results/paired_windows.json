@@ -1,0 +1,74 @@
+[
+  {
+    "window": [
+      80,
+      90
+    ],
+    "seed": 2024,
+    "tasks": 1110,
+    "active_days": 234,
+    "peak_hours": 20.0,
+    "mean_utilization_pct": 89.384,
+    "objective": 18.97071679
+  },
+  {
+    "window": [
+      90,
+      100
+    ],
+    "seed": 2024,
+    "tasks": 1110,
+    "active_days": 251,
+    "peak_hours": 20.0,
+    "mean_utilization_pct": 99.8256,
+    "objective": 16.60467259
+  },
+  {
+    "window": [
+      80,
+      90
+    ],
+    "seed": 2025,
+    "tasks": 1110,
+    "active_days": 234,
+    "peak_hours": 20.0,
+    "mean_utilization_pct": 89.3907,
+    "objective": 18.97071565
+  },
+  {
+    "window": [
+      90,
+      100
+    ],
+    "seed": 2025,
+    "tasks": 1110,
+    "active_days": 251,
+    "peak_hours": 20.0,
+    "mean_utilization_pct": 99.8169,
+    "objective": 16.60467314
+  },
+  {
+    "window": [
+      80,
+      90
+    ],
+    "seed": 2026,
+    "tasks": 1110,
+    "active_days": 234,
+    "peak_hours": 20.0,
+    "mean_utilization_pct": 89.3997,
+    "objective": 18.97071798
+  },
+  {
+    "window": [
+      90,
+      100
+    ],
+    "seed": 2026,
+    "tasks": 1110,
+    "active_days": 251,
+    "peak_hours": 20.0,
+    "mean_utilization_pct": 99.8278,
+    "objective": 16.60467198
+  }
+]
